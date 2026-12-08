@@ -70,9 +70,15 @@ func routes(_ app: Application) throws {
         req.query[String.self, at: "term"] else {
         throw Abort(.badRequest)
       }
-
-      return Acronym.query(on: req.db)
-        .filter(\.$short == searchTerm)
-        .all()
+        // single "short" term
+//      return Acronym.query(on: req.db)
+//        .filter(\.$short == searchTerm)
+//        .all()
+        
+        // filter group
+        return Acronym.query(on: req.db).group(.or) { or in
+            or.filter(\.$short == searchTerm)
+            or.filter(\.$long == searchTerm)
+        }.all()
     }
 }
