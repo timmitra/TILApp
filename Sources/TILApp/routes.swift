@@ -16,5 +16,10 @@ func routes(_ app: Application) throws {
         acronym
       }
     }
-
+    
+    app.get("api", "acronyms") {
+      req -> EventLoopFuture<[Acronym]> in
+      // 2
+      Acronym.query(on: req.db).all()
+    }
 }
