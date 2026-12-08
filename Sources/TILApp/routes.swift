@@ -10,16 +10,44 @@ func routes(_ app: Application) throws {
         "Hello, world!"
     }
     
+    // Post
     app.post("api", "acronyms") { req -> EventLoopFuture<Acronym> in
       let acronym = try req.content.decode(Acronym.self)
       return acronym.save(on: req.db).map {
         acronym
       }
     }
-    
+   
+    // Get
     app.get("api", "acronyms") {
       req -> EventLoopFuture<[Acronym]> in
       // 2
       Acronym.query(on: req.db).all()
+    }
+    
+    // Get by Id
+    app.get("api", "acronyms", ":acronymID") {
+      req -> EventLoopFuture<Acronym> in
+      // 2
+      Acronym.find(req.parameters.get("acronymID"), on: req.db)
+        // 3
+        .unwrap(or: Abort(.notFound))
+    }
+    
+    // update by Id
+    app.put("api", "acronyms", ":acronymID") {
+      req -> EventLoopFuture<Acronym> in
+      // 2
+      let updatedAcronym = try req.content.decode(Acronym.self)
+      return Acronym.find(
+          req.parameters.get("acronymID"),
+          on: req.db)
+        .unwrap(or: Abort(.notFound)).flatMap { acronym in
+          acronym.short = updatedAcronym.short
+          acronym.long = updatedAcronym.long
+          return acronym.save(on: req.db).map {
+            acronym
+          }
+      }
     }
 }
