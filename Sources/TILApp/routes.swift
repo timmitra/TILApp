@@ -51,6 +51,7 @@ func routes(_ app: Application) throws {
       }
     }
     
+    // Delete
     app.delete("api", "acronyms", ":acronymID") {
       req -> EventLoopFuture<HTTPStatus> in
       Acronym.find(req.parameters.get("acronymID"), on: req.db)
@@ -59,5 +60,19 @@ func routes(_ app: Application) throws {
           acronym.delete(on: req.db)
             .transform(to: .noContent)
       }
+    }
+    
+    // Search
+    app.get("api", "acronyms", "search") {
+      req -> EventLoopFuture<[Acronym]> in
+
+      guard let searchTerm =
+        req.query[String.self, at: "term"] else {
+        throw Abort(.badRequest)
+      }
+
+      return Acronym.query(on: req.db)
+        .filter(\.$short == searchTerm)
+        .all()
     }
 }
