@@ -81,4 +81,24 @@ func routes(_ app: Application) throws {
             or.filter(\.$long == searchTerm)
         }.all()
     }
+    
+    //First
+    app.get("api", "acronyms", "first") {
+      req -> EventLoopFuture<Acronym> in
+      
+      Acronym.query(on: req.db)
+        .first()
+        .unwrap(or: Abort(.notFound))
+    }
+    
+    // Sorted
+    // 1
+    app.get("api", "acronyms", "sorted") {
+      req -> EventLoopFuture<[Acronym]> in
+      
+      Acronym.query(on: req.db)
+        .sort(\.$short, .ascending)
+        .all()
+    }
+
 }
