@@ -44,6 +44,10 @@ struct AcronymsController: RouteCollection {
                 ":categoryID",
                 use: addCategoriesHandler
             )
+        acronymsRoutes.get(
+            ":acronymID",
+            "categories",
+            use: getCategoriesHandler)
     }
     
     // route
@@ -138,6 +142,14 @@ struct AcronymsController: RouteCollection {
                     .$categories
                     .attach(category, on: req.db)
                     .transform(to: .created)
+            }
+    }
+    
+    func getCategoriesHandler(_ req: Request) -> EventLoopFuture<[Category]> {
+        Acronym.find(req.parameters.get("acronymID"), on: req.db)
+            .unwrap(or: Abort(.notFound))
+            .flatMap { acronym in
+                acronym.$categories.query(on: req.db).all()
             }
     }
 }
