@@ -14,7 +14,7 @@ struct AcronymsController: RouteCollection {
     func boot(routes: RoutesBuilder) throws {
         let acronymsRoutes = routes.grouped("api", "acronyms")
         // Register the routes
-        routes.get(use: getAllHandler)
+        acronymsRoutes.get(use: getAllHandler)
         
         // Create
         acronymsRoutes.post(use: createHandler)
@@ -123,12 +123,6 @@ struct AcronymsController: RouteCollection {
         .sort(\.$short, .ascending).all()
     }
 
-    struct CreateAcronymData: Content {
-      let short: String
-      let long: String
-      let userID: UUID
-    }
-    
     func getUserHandler(_ req: Request) -> EventLoopFuture<User> {
       Acronym.find(req.parameters.get("acronymID"), on: req.db)
         .unwrap(or: Abort(.notFound))
