@@ -38,6 +38,7 @@ let package = Package(
             dependencies: [
                 .target(name: "TILApp"),
                 .product(name: "VaporTesting", package: "vapor"),
+                .product(name: "XCTVapor", package: "vapor"),
             ]
         )
     ]
