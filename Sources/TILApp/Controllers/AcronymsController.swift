@@ -30,6 +30,8 @@ struct AcronymsController: RouteCollection {
         acronymsRoutes.get("first", use: getFirstHandler)
         // Soreted
         acronymsRoutes.get("sorted", use: sortedHandler)
+        // Get user
+        acronymsRoutes.get(":acronymID", "user", use: getUserHandler)
 
     }
     
@@ -103,5 +105,13 @@ struct AcronymsController: RouteCollection {
       let short: String
       let long: String
       let userID: UUID
+    }
+    
+    func getUserHandler(_ req: Request) -> EventLoopFuture<User> {
+      Acronym.find(req.parameters.get("acronymID"), on: req.db)
+        .unwrap(or: Abort(.notFound))
+        .flatMap { acronym in
+          acronym.$user.get(on: req.db)
+        }
     }
 }
