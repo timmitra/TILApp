@@ -8,17 +8,17 @@ import Vapor
 /// configures your application
 // configures your application
 public func configure(_ app: Application) throws {
-  //app.databases.use(.sqlite(.memory), as: .sqlite)
+    //app.databases.use(.sqlite(.memory), as: .sqlite)
     app.databases.use(.sqlite(.file("db.sqlite")), as: .sqlite)
-
-  
-  app.migrations.add(CreateAcronym())
-  app.migrations.add(CreateUser())
-  
-  app.logger.logLevel = .debug
-  
-  try app.autoMigrate().wait()
-  
-  // register routes
-  try routes(app)
+    
+    
+    app.migrations.add(CreateUser())
+    app.migrations.add(CreateAcronym())
+    
+    app.logger.logLevel = .debug
+    
+    try app.autoMigrate().wait()
+    
+    // register routes
+    try routes(app)
 }
