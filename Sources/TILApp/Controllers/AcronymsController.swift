@@ -39,8 +39,7 @@ struct AcronymsController: RouteCollection {
       Acronym.query(on: req.db).all()
     }
     
-    func createHandler(_ req: Request) throws
-    -> EventLoopFuture<Acronym> {
+    func createHandler(_ req: Request) throws -> EventLoopFuture<Acronym> {
         let data = try req.content.decode(CreateAcronymData.self)
         let acronym = Acronym(
             short: data.short,
@@ -49,29 +48,27 @@ struct AcronymsController: RouteCollection {
         return acronym.save(on: req.db).map { acronym }
     }
 
-    func getHandler(_ req: Request)
-        -> EventLoopFuture<Acronym> {
+    func getHandler(_ req: Request) -> EventLoopFuture<Acronym> {
       Acronym.find(req.parameters.get("acronymID"), on: req.db)
         .unwrap(or: Abort(.notFound))
     }
 
-    func updateHandler(_ req: Request) throws
-        -> EventLoopFuture<Acronym> {
-      let updatedAcronym = try req.content.decode(Acronym.self)
-      return Acronym.find(
-        req.parameters.get("acronymID"),
-        on: req.db)
-        .unwrap(or: Abort(.notFound)).flatMap { acronym in
-          acronym.short = updatedAcronym.short
-          acronym.long = updatedAcronym.long
+    func updateHandler(_ req: Request) throws -> EventLoopFuture<Acronym> {
+      let updateData = try req.content.decode(CreateAcronymData.self)
+      return Acronym
+        .find(req.parameters.get("acronymID"), on: req.db)
+        .unwrap(or: Abort(.notFound))
+        .flatMap { acronym in
+          acronym.short = updateData.short
+          acronym.long = updateData.long
+          acronym.$user.id = updateData.userID
           return acronym.save(on: req.db).map {
             acronym
           }
         }
     }
-
-    func deleteHandler(_ req: Request)
-        -> EventLoopFuture<HTTPStatus> {
+    
+    func deleteHandler(_ req: Request) -> EventLoopFuture<HTTPStatus> {
       Acronym.find(req.parameters.get("acronymID"), on: req.db)
         .unwrap(or: Abort(.notFound))
         .flatMap { acronym in
@@ -80,8 +77,7 @@ struct AcronymsController: RouteCollection {
         }
     }
 
-    func searchHandler(_ req: Request) throws
-        -> EventLoopFuture<[Acronym]> {
+    func searchHandler(_ req: Request) throws -> EventLoopFuture<[Acronym]> {
       guard let searchTerm = req
         .query[String.self, at: "term"] else {
           throw Abort(.badRequest)
@@ -92,15 +88,13 @@ struct AcronymsController: RouteCollection {
       }.all()
     }
 
-    func getFirstHandler(_ req: Request)
-        -> EventLoopFuture<Acronym> {
+    func getFirstHandler(_ req: Request) -> EventLoopFuture<Acronym> {
       return Acronym.query(on: req.db)
         .first()
         .unwrap(or: Abort(.notFound))
     }
 
-    func sortedHandler(_ req: Request)
-        -> EventLoopFuture<[Acronym]> {
+    func sortedHandler(_ req: Request) -> EventLoopFuture<[Acronym]> {
       return Acronym.query(on: req.db)
         .sort(\.$short, .ascending).all()
     }
