@@ -31,8 +31,19 @@ struct AcronymsController: RouteCollection {
         // Soreted
         acronymsRoutes.get("sorted", use: sortedHandler)
         // Get user
-        acronymsRoutes.get(":acronymID", "user", use: getUserHandler)
-
+        acronymsRoutes
+            .get(
+                ":acronymID",
+                "user",
+                use: getUserHandler
+            )
+        acronymsRoutes
+            .post(
+                ":acronymID",
+                "categories",
+                ":categoryID",
+                use: addCategoriesHandler
+            )
     }
     
     // route
@@ -113,5 +124,20 @@ struct AcronymsController: RouteCollection {
         .flatMap { acronym in
           acronym.$user.get(on: req.db)
         }
+    }
+    
+    func addCategoriesHandler(_ req: Request) -> EventLoopFuture<HTTPStatus> {
+        let acronymQuery = Acronym.find(req.parameters.get("acronymID"), on: req.db)
+            .unwrap(or: Abort(.notFound))
+        let categoryQuery = Category.find(req.parameters.get("categoryID"), on: req.db)
+            .unwrap(or: Abort(.notFound))
+        
+        return acronymQuery.and(categoryQuery)
+            .flatMap { acronym, category in
+                acronym
+                    .$categories
+                    .attach(category, on: req.db)
+                    .transform(to: .created)
+            }
     }
 }
